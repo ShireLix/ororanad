@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Órarend kereső</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #101936, #050813);
+      color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(10, 14, 35, 0.95);
+      border-radius: 24px;
+      padding: 24px 24px 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .title span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      opacity: 0.7;
+      display: block;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      opacity: 0.8;
+    }
+
+    .search-panel {
+      margin-top: 8px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #searchInput {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(3, 7, 30, 0.9);
+      color: #f5f5f5;
+      outline: none;
+      font-size: 0.95rem;
+      transition: border 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    #searchInput::placeholder {
+      color: rgba(230, 230, 255, 0.55);
+    }
+
+    #searchInput:focus {
+      border-color: rgba(80, 200, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(80, 200, 255, 0.3);
+      background: rgba(5, 12, 45, 0.95);
+    }
+
+    .clear-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5f5f5;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .clear-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .helper-text {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      opacity: 0.7;
+    }
+
+    .helper-text span {
+      opacity: 0.9;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 2px 6px;
+      font-size: 0.8rem;
+      opacity: 0.8;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .results-count {
+      font-weight: 500;
+    }
+
+    .tips {
+      font-size: 0.8rem;
+      opacity: 0.75;
+    }
+
+    .tips code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .table-wrapper {
+      margin-top: 8px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: radial-gradient(circle at top left, rgba(50, 120, 255, 0.18), transparent 60%),
+                  radial-gradient(circle at bottom right, rgba(255, 90, 160, 0.15), transparent 60%),
+                  rgba(3, 7, 25, 0.9);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(40, 120, 255, 0.85), rgba(145, 70, 255, 0.85));
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 10px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(10, 20, 60, 0.75);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(5, 10, 40, 0.9);
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+    }
+
+    tbody tr.highlight {
+      background: rgba(50, 180, 255, 0.12);
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 18px 10px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      opacity: 0.9;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.75rem;
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4ade80;
+    }
+
+    footer {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      opacity: 0.6;
+      text-align: right;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 18px 14px 24px;
+      }
+
+      thead {
+        display: none;
+      }
+
+      table, tbody, tr, td {
+        display: block;
+        width: 100%;
+      }
+
+      tbody tr {
+        margin-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      tbody td {
+        border: none;
+        padding: 4px 10px;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        display: inline-block;
+        min-width: 80px;
+        opacity: 0.65;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        margin-right: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        Órarend kereső
+        <span>Keress osztály, tanár vagy terem alapján</span>
+      </div>
+      <div class="badge">
+        🔍 Élő keresés · kliens oldalon
+      </div>
+    </header>
+
+    <section class="search-panel">
+      <label for="searchInput">
+        Keresés <small>(osztály / tanár / terem / tantárgy)</small>
+      </label>
+      <div class="search-row">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Pl.: 9.A, Fejér, 211, informatika..."
+          autocomplete="off"
+        />
+        <button class="clear-btn" id="clearBtn">Törlés</button>
+      </div>
+      <div class="helper-text">
+        Írhatsz több szót is: <span><code>9.A fehér 211</code></span> – minden megadott részletre szűr.
+      </div>
+    </section>
+
+    <div class="stats-row">
+      <div class="results-count" id="resultsCount">Összes óra: 0</div>
+      <div class="tips">
+        Tipp: próbáld ki pl. <code>9.A</code>, <code>Fejér</code>, <code>211</code>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Nap</th>
+            <th>Óra</th>
+            <th>Osztály</th>
+            <th>Tanár</th>
+            <th>Terem</th>
+            <th>Tantárgy / megjegyzés</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <!-- Ide generálódnak a sorok JS-ből -->
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Készítette: saját órarend projektedhez 🧠
+    </footer>
+  </div>
+
+  <script>
+    // 🔹 IDE JÖNNEK AZ ADATOK – EZT TUDOD KIBŐVÍTENI AZ EXCEL ALAPJÁN
+    // Minden óra egy objektum a tömbben:
+    // nap: "Hétfő" | "Kedd" | "Szerda" | "Csütörtök" | "Péntek"
+    // ora: szám (1–8)
+    // osztaly: pl. "9.A"
+    // tanar: pl. "Fejér Gábor Zoltán"
+    // terem: pl. "211"
+    // tantargy: pl. "Matematika", "Informatika", vagy üres string
+    const orarend = [
+      {
+        nap: "Hétfő",
+        ora: 1,
+        osztaly: "9.A",
+        tanar: "Fejér Gábor Zoltán",
+        terem: "211",
+        tantargy: "Informatika"
+      },
+      {
+        nap: "Hétfő",
+        ora: 2,
+        osztaly: "9.A",
+        tanar: "Fejér Gábor Zoltán",
+        terem: "211",
+        tantargy: "Programozás alapok"
+      },
+      {
+        nap: "Hétfő",
+        ora: 3,
+        osztaly: "10.B",
+        tanar: "Csontosné Mezőfényi Mónika",
+        terem: "12",
+        tantargy: "Matematika"
+      },
+      {
+        nap: "Kedd",
+        ora: 4,
+        osztaly: "9.A",
+        tanar: "Kiss Péter",
+        terem: "101",
+        tantargy: "Testnevelés"
+      },
+      {
+        nap: "Szerda",
+        ora: 5,
+        osztaly: "11.C",
+        tanar: "Fejér Gábor Zoltán",
+        terem: "305",
+        tantargy: "Hálózatok"
+      },
+      {
+        nap: "Péntek",
+        ora: 1,
+        osztaly: "10.B",
+        tanar: "Kovács Anna",
+        terem: "202",
+        tantargy: "Magyar nyelv"
+      }
+      // ⬆⬆⬆ Ezt a részt töltsd fel a saját Excel alapján az összes órával
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const resultsBody = document.getElementById("resultsBody");
+    const resultsCountEl = document.getElementById("resultsCount");
+
+    function normalizal(szoveg) {
+      return szoveg
+        ? szoveg
+            .toString()
+            .toLowerCase()
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "") // é -> e, á -> a stb.
+        : "";
+    }
+
+    function frissitTabla(talalatok) {
+      resultsBody.innerHTML = "";
+
+      if (talalatok.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "no-results";
+        td.textContent =
+          searchInput.value.trim() === ""
+            ? "Nincs megjeleníthető óra. Kezdd el a keresést!"
+            : "Nincs a keresésnek megfelelő óra.";
+        tr.appendChild(td);
+        resultsBody.appendChild(tr);
+        return;
+      }
+
+      talalatok.forEach((item) => {
+        const tr = document.createElement("tr");
+
+        const tdNap = document.createElement("td");
+        tdNap.textContent = item.nap;
+        tdNap.setAttribute("data-label", "Nap");
+
+        const tdOra = document.createElement("td");
+        tdOra.innerHTML = `<span class="chip"><span class="chip-dot"></span>${item.ora}. óra</span>`;
+        tdOra.setAttribute("data-label", "Óra");
+
+        const tdOsztaly = document.createElement("td");
+        tdOsztaly.innerHTML = `<span class="tag">${item.osztaly}</span>`;
+        tdOsztaly.setAttribute("data-label", "Osztály");
+
+        const tdTanar = document.createElement("td");
+        tdTanar.textContent = item.tanar;
+        tdTanar.setAttribute("data-label", "Tanár");
+
+        const tdTerem = document.createElement("td");
+        tdTerem.textContent = item.terem || "-";
+        tdTerem.setAttribute("data-label", "Terem");
+
+        const tdTantargy = document.createElement("td");
+        tdTantargy.textContent = item.tantargy || "";
+        tdTantargy.setAttribute("data-label", "Tantárgy / megjegyzés");
+
+        tr.appendChild(tdNap);
+        tr.appendChild(tdOra);
+        tr.appendChild(tdOsztaly);
+        tr.appendChild(tdTanar);
+        tr.appendChild(tdTerem);
+        tr.appendChild(tdTantargy);
+
+        resultsBody.appendChild(tr);
+      });
+    }
+
+    function keres() {
+      const beiras = normalizal(searchInput.value);
+      const szavak = beiras.split(/\s+/).filter(Boolean);
+
+      if (szavak.length === 0) {
+        // ha üres a kereső, akár az összes órát is mutathatja
+        frissitTabla(orarend);
+        resultsCountEl.textContent = `Összes óra: ${orarend.length}`;
+        return;
+      }
+
+      const talalatok = orarend.filter((oraObj) => {
+        const mezok = [
+          normalizal(oraObj.osztaly),
+          normalizal(oraObj.tanar),
+          normalizal(oraObj.terem),
+          normalizal(oraObj.tantargy),
+          normalizal(oraObj.nap),
+          String(oraObj.ora)
+        ].join(" ");
+
+        return szavak.every((szo) => mezok.includes(szo));
+      });
+
+      frissitTabla(talalatok);
+      resultsCountEl.textContent = `Találatok: ${talalatok.length} / ${orarend.length} óra`;
+    }
+
+    searchInput.addEventListener("input", keres);
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      keres();
+      searchInput.focus();
+    });
+
+    // kezdeti állapot: mutassa az összes órát
+    frissitTabla(orarend);
+    resultsCountEl.textContent = `Összes óra: ${orarend.length}`;
+  </script>
+</body>
+</html>
